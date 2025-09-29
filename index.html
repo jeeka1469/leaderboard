@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="page-layout">
+        <div class="video-section">
+            <video id="sideVideo" loop muted autoplay>
+                <source src="assets/videos/in.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <div class="container anime-container">
+            <div class="logo-container">
+                <img src="assets/images/leaderboard.png" alt="Leaderboard" class="logo-image">
+            </div>
+
+            <div class="leaderboard">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="slideshow-section">
+            <div class="slideshow-container">
+                <img src="assets/images/1.png" class="active" alt="Slideshow Image 1">
+                <img src="assets/images/2.png" alt="Slideshow Image 2">
+                <img src="assets/images/3.png" alt="Slideshow Image 3">
+                <img src="assets/images/4.png" alt="Slideshow Image 4">
+            </div>
+        </div>
+    </div>
+
+    <a href="score/" class="backstage-button" title="Backstage — manage scores">Backstage</a>
+
+    <script src="script.js"></script>
+</body>
+</html>

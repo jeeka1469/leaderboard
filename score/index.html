@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Backstage — Manage Scores</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      /* Backstage specific improvements */
+      :root{
+        --bg:#0f1724;
+        --card:#0b1220;
+        --muted:#9aa4b2;
+        --accent:#06b6d4;
+        --danger:#ef4444;
+      }
+      html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+      body{
+        background:linear-gradient(180deg,#071022 0%, #07122a 100%);
+        color:#e6eef6;
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+      }
+
+      /* Hide visible scrollbars while keeping scroll working */
+      html, body, .container { scrollbar-width: none; -ms-overflow-style: none; }
+      ::-webkit-scrollbar { width: 0; height: 0; }
+
+      .backstage-wrap{
+        max-width:980px;
+        margin:28px auto;
+        padding:22px;
+      }
+
+      .topbar{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+        margin-bottom:18px;
+      }
+      .topbar .title{
+        display:flex;
+        gap:12px;
+        align-items:center;
+      }
+      .logo-pill{
+        background:linear-gradient(90deg,var(--accent),#8b5cf6);
+        color:#021026;
+        padding:8px 12px;
+        border-radius:8px;
+        font-weight:700;
+        font-size:14px;
+      }
+      .back-btn{
+        color:var(--muted);
+        text-decoration:none;
+        padding:8px 10px;
+        border-radius:8px;
+        border:1px solid rgba(255,255,255,0.04);
+        background:transparent;
+      }
+
+      .card{
+        background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        border-radius:12px;
+        padding:16px;
+        box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      }
+
+      .input-area{
+        display:flex;
+        gap:10px;
+        align-items:center;
+        margin-bottom:16px;
+        flex-wrap:wrap;
+      }
+      .input-area input[type="text"], .input-area input[type="number"]{
+        flex:1 1 160px;
+        min-width:140px;
+        padding:10px 12px;
+        border-radius:10px;
+        border:1px solid rgba(255,255,255,0.04);
+        background:rgba(255,255,255,0.02);
+        color:inherit;
+      }
+      .btn-primary{
+        background:var(--accent);
+        color:#021026;
+        padding:10px 14px;
+        border-radius:10px;
+        border:none;
+        font-weight:600;
+        cursor:pointer;
+      }
+
+      /* Score list as cards */
+      .score-list{
+        list-style:none;
+        margin:0;
+        padding:0;
+        display:grid;
+        grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+        gap:12px;
+      }
+      .score-item{
+        padding:12px;
+        border-radius:10px;
+        background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+        display:flex;
+        flex-direction:column;
+        gap:8px;
+        min-height:84px;
+        justify-content:space-between;
+        border:1px solid rgba(255,255,255,0.03);
+      }
+      .score-meta{
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:8px;
+      }
+      .player-name{
+        font-weight:700;
+        font-size:15px;
+      }
+      .player-score{
+        background:rgba(255,255,255,0.03);
+        padding:6px 8px;
+        border-radius:8px;
+        color:var(--accent);
+        font-weight:700;
+      }
+      .score-actions{
+        display:flex;
+        gap:8px;
+      }
+      .btn {
+        padding:8px 10px;
+        border-radius:8px;
+        border:1px solid rgba(255,255,255,0.04);
+        background:transparent;
+        color:var(--muted);
+        cursor:pointer;
+        font-weight:600;
+      }
+      .btn.edit{ color:var(--accent); border-color: rgba(6,182,212,0.12); }
+      .btn.delete{ color:var(--danger); border-color: rgba(239,68,68,0.08); }
+      .empty{ color:var(--muted); text-align:center; padding:18px; grid-column:1/-1; }
+
+      /* Floating last-added badge */
+      .last-score{
+        margin:12px 0 20px 0;
+        font-size:13px;
+        color:var(--muted);
+      }
+
+      /* Modal (edit) */
+      .modal-backdrop{
+        position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:9998;
+        background:linear-gradient(90deg, rgba(2,6,23,0.6), rgba(2,6,23,0.65));
+      }
+      .modal{
+        width:100%;
+        max-width:520px;
+        background:var(--card);
+        border-radius:12px;
+        padding:18px;
+        box-shadow: 0 20px 60px rgba(2,6,23,0.8);
+      }
+      .modal h3{ margin:0 0 8px 0; }
+      .modal .row{ display:flex; gap:8px; margin-bottom:10px; }
+      .modal input{ flex:1; padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:rgba(255,255,255,0.02); color:inherit; }
+
+      .modal-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
+
+      /* small footer note */
+      .hint{ font-size:12px; color:var(--muted); margin-top:10px; }
+    </style>
+</head>
+<body>
+  <div class="backstage-wrap">
+    <div class="topbar">
+      <div class="title">
+        <div class="logo-pill">Backstage</div>
+        <div style="color:var(--muted); font-size:13px;">Manage, edit and remove scores</div>
+      </div>
+      <div>
+        <a class="back-btn" href="../" title="Return to leaderboard">← Return</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="input-area">
+        <input id="playerName" type="text" placeholder="Player name" />
+        <input id="score" type="number" placeholder="Score" />
+        <button class="btn-primary" id="addBtn">Add Score</button>
+      </div>
+
+      <div id="lastScoreSection" class="last-score" style="display:none;">
+        <strong>Last added:</strong> <span id="lastScore"></span>
+      </div>
+
+      <section id="scoresSection">
+        <h2 style="margin:0 0 12px 0; font-size:16px;">Scores</h2>
+        <ul id="scoreList" class="score-list"></ul>
+        <div class="hint">desmo was here muhahahahahhahaha</div>
+      </section>
+    </div>
+  </div>
+
+  <!-- edit modal -->
+  <div id="editModalBackdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Edit Score</h3>
+      <div class="row">
+        <input id="editName" type="text" placeholder="Player name" />
+        <input id="editScore" type="number" placeholder="Score" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="cancelEdit">Cancel</button>
+        <button class="btn edit" id="saveEditBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../add-score.js"></script>
+  <script src="./backstage.js"></script>
+</body>
+</html>
